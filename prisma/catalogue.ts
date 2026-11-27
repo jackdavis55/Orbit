@@ -1,0 +1,26 @@
+export const streams = ["Organisation and staffing","Training and qualification","Procedures","Management systems","Maintenance and work management","Commissioning interfaces","Emergency preparedness","Operational programmes","Supply chain","Assurance"];
+export const phases = ["Mobilisation","Capability development","Commissioning interface","Readiness demonstration","Transition to operations","Early operations"];
+export const documents = [
+  ["Operational Readiness Strategy","Objectives, scope, milestones, governance and assurance approach"],
+  ["Leadership and Nuclear Safety Culture","Leadership expectations, culture development and review arrangements"],
+  ["Organisation and Governance","Organisation structure, roles, accountability and decision rights"],
+  ["Staffing and Workforce Planning","Workforce plan, resourcing, succession and capability monitoring"],
+  ["Training and Qualification","Programme governance, competence records, review and acceptance"],
+  ["Integrated Management System","Process ownership, controlled policies and document governance"],
+  ["Operations Readiness","Programme scope, ownership, deliverables and assurance interfaces"],
+  ["Maintenance and Work Management","Programme governance, resource plans and deliverable acceptance"],
+  ["Engineering and Technical Support","Organisational capability, interfaces and programme ownership"],
+  ["Configuration and Information Management","Information ownership, revision control and records governance"],
+  ["Commissioning and Handover","Interface responsibilities, handover records and acceptance governance"],
+  ["Emergency Preparedness","Programme governance, responsibilities and assurance records"],
+  ["Radiation Protection","Programme ownership, competence and assurance arrangements"],
+  ["Chemistry and Environmental Management","Programme governance, responsibilities and compliance records"],
+  ["Security and Cybersecurity Governance","Policy ownership and authorised governance and assurance references"],
+  ["Supply Chain and Materials Management","Procurement governance, supplier assurance and records"],
+  ["Licensing and Regulatory Interface","Obligations register, ownership, submission and decision tracking"],
+  ["Performance Improvement","Corrective action governance, learning and effectiveness reviews"],
+  ["Independent Oversight and Assurance","Independence, review programme, findings and reporting"],
+  ["External Reviews and WANO Interface","Visit planning, source mapping, findings and follow-up"],
+  ["Readiness Demonstration and Acceptance","Criteria governance, evidence acceptance and decision records"],
+  ["Transition to Routine Operations","Transition responsibilities, outstanding commitments and follow-up"],
+];

@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+lib/generated/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+.next-e2e/
+.next-e2e*/

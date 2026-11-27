@@ -1,0 +1,977 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Project {
+  actionRouting Json?
+  riskMatrix Json?
+  id                              String                     @id @default(cuid())
+  createdAt                       DateTime                   @default(now())
+  updatedAt                       DateTime                   @updatedAt
+  version                         Int                        @default(0)
+  archived                        Boolean                    @default(false)
+  code                            String                     @unique
+  name                            String
+  timezone                        String
+  reportingDate                   String
+  demo                            Boolean                    @default(true)
+  unitRecords                     Unit[]
+  teamRecords                     Team[]
+  membershipRecords               Membership[]
+  roadmapTemplateRecords          RoadmapTemplate[]
+  sourceReferenceRecords          SourceReference[]
+  phaseRecords                    Phase[]
+  workstreamRecords               Workstream[]
+  workItemRecords                 WorkItem[]
+  dependencyRecords               Dependency[]
+  baselineRecords                 Baseline[]
+  baselineItemRecords             BaselineItem[]
+  milestoneRecords                Milestone[]
+  assessmentRecords               Assessment[]
+  findingRecords                  Finding[]
+  gateRecords                     Gate[]
+  gateCriterionRecords            GateCriterion[]
+  gateDecisionRecords             GateDecision[]
+  actionRecords                   Action[]
+  actionTransitionRecords         ActionTransition[]
+  actionCommentRecords            ActionComment[]
+  riskOpportunityRecords          RiskOpportunity[]
+  evidenceRecords                 Evidence[]
+  evidenceLinkRecords             EvidenceLink[]
+  raciAssignmentRecords           RaciAssignment[]
+  notificationRecords             Notification[]
+  auditEventRecords               AuditEvent[]
+  snapshotRecords                 Snapshot[]
+  requirementDocumentRecords      RequirementDocument[]
+  documentRevisionRecords         DocumentRevision[]
+  requirementSectionRecords       RequirementSection[]
+  requirementRecords              Requirement[]
+  requirementRevisionRecords      RequirementRevision[]
+  requirementApplicabilityRecords RequirementApplicability[]
+  requirementLinkRecords          RequirementLink[]
+  requirementReviewRecords        RequirementReview[]
+  requirementDecisionRecords      RequirementDecision[]
+  requirementChangeImpactRecords  RequirementChangeImpact[]
+  requirementTagRecords           RequirementTag[]
+}
+
+model Unit {
+  id                                   String                     @id @default(cuid())
+  createdAt                            DateTime                   @default(now())
+  updatedAt                            DateTime                   @updatedAt
+  version                              Int                        @default(0)
+  archived                             Boolean                    @default(false)
+  projectId                            String
+  project                              Project                    @relation(fields: [projectId], references: [id])
+  code                                 String
+  name                                 String
+  inverseWorkItem_unit                 WorkItem[]                 @relation("WorkItem_unit")
+  inverseRequirementApplicability_unit RequirementApplicability[] @relation("RequirementApplicability_unit")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model User {
+  id                               String                @id @default(cuid())
+  createdAt                        DateTime              @default(now())
+  updatedAt                        DateTime              @updatedAt
+  version                          Int                   @default(0)
+  archived                         Boolean               @default(false)
+  name                             String
+  email                            String                @unique
+  persona                          String                @unique
+  inverseMembership_user           Membership[]          @relation("Membership_user")
+  inverseRoadmapTemplate_reviewer  RoadmapTemplate[]     @relation("RoadmapTemplate_reviewer")
+  inverseRoadmapTemplate_approver  RoadmapTemplate[]     @relation("RoadmapTemplate_approver")
+  inverseWorkItem_owner            WorkItem[]            @relation("WorkItem_owner")
+  inverseBaseline_approver         Baseline[]            @relation("Baseline_approver")
+  inverseMilestone_owner           Milestone[]           @relation("Milestone_owner")
+  inverseAssessment_coordinator    Assessment[]          @relation("Assessment_coordinator")
+  inverseGate_authority            Gate[]                @relation("Gate_authority")
+  inverseGateDecision_actor        GateDecision[]        @relation("GateDecision_actor")
+  inverseAction_owner              Action[]              @relation("Action_owner")
+  inverseAction_assignee           Action[]              @relation("Action_assignee")
+  inverseAction_verifier           Action[]              @relation("Action_verifier")
+  inverseActionTransition_actor    ActionTransition[]    @relation("ActionTransition_actor")
+  inverseActionComment_actor       ActionComment[]       @relation("ActionComment_actor")
+  inverseRiskOpportunity_owner     RiskOpportunity[]     @relation("RiskOpportunity_owner")
+  inverseEvidence_submitter        Evidence[]            @relation("Evidence_submitter")
+  inverseEvidence_reviewer         Evidence[]            @relation("Evidence_reviewer")
+  inverseRaciAssignment_user       RaciAssignment[]      @relation("RaciAssignment_user")
+  inverseNotification_user         Notification[]        @relation("Notification_user")
+  inverseAuditEvent_actor          AuditEvent[]          @relation("AuditEvent_actor")
+  inverseDocumentRevision_author   DocumentRevision[]    @relation("DocumentRevision_author")
+  inverseDocumentRevision_reviewer DocumentRevision[]    @relation("DocumentRevision_reviewer")
+  inverseDocumentRevision_approver DocumentRevision[]    @relation("DocumentRevision_approver")
+  inverseRequirement_owner         Requirement[]         @relation("Requirement_owner")
+  inverseRequirementReview_actor   RequirementReview[]   @relation("RequirementReview_actor")
+  inverseRequirementDecision_actor RequirementDecision[] @relation("RequirementDecision_actor")
+}
+
+model Team {
+  id                      String        @id @default(cuid())
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+  version                 Int           @default(0)
+  archived                Boolean       @default(false)
+  projectId               String
+  project                 Project       @relation(fields: [projectId], references: [id])
+  code                    String
+  name                    String
+  inverseMembership_team  Membership[]  @relation("Membership_team")
+  inverseRequirement_team Requirement[] @relation("Requirement_team")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model Role {
+  id                         String           @id @default(cuid())
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+  version                    Int              @default(0)
+  archived                   Boolean          @default(false)
+  key                        String           @unique
+  title                      String
+  inverseMembership_role     Membership[]     @relation("Membership_role")
+  inverseRaciAssignment_role RaciAssignment[] @relation("RaciAssignment_role")
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+  archived  Boolean  @default(false)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  userId    String
+  user      User     @relation("Membership_user", fields: [userId], references: [id], onDelete: Restrict)
+  roleId    String
+  role      Role     @relation("Membership_role", fields: [roleId], references: [id], onDelete: Restrict)
+  teamId    String?
+  team      Team?    @relation("Membership_team", fields: [projectId, teamId], references: [projectId, id], onDelete: Restrict)
+
+  @@unique([projectId, id])
+  @@unique([projectId, userId])
+}
+
+model RoadmapTemplate {
+  id                    String   @id @default(cuid())
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  version               Int      @default(0)
+  archived              Boolean  @default(false)
+  projectId             String
+  project               Project  @relation(fields: [projectId], references: [id])
+  code                  String
+  title                 String
+  edition               String
+  status                String
+  changeReason          String
+  reviewerId            String?
+  reviewer              User?    @relation("RoadmapTemplate_reviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  approverId            String?
+  approver              User?    @relation("RoadmapTemplate_approver", fields: [approverId], references: [id], onDelete: Restrict)
+  inversePhase_template Phase[]  @relation("Phase_template")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model SourceReference {
+  id                                String                @id @default(cuid())
+  createdAt                         DateTime              @default(now())
+  updatedAt                         DateTime              @updatedAt
+  version                           Int                   @default(0)
+  archived                          Boolean               @default(false)
+  projectId                         String
+  project                           Project               @relation(fields: [projectId], references: [id])
+  code                              String
+  title                             String
+  edition                           String
+  section                           String
+  applicability                     String
+  interpretation                    String
+  url                               String?
+  inverseWorkItem_source            WorkItem[]            @relation("WorkItem_source")
+  inverseRequirementRevision_source RequirementRevision[] @relation("RequirementRevision_source")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model Phase {
+  id                                    String                     @id @default(cuid())
+  createdAt                             DateTime                   @default(now())
+  updatedAt                             DateTime                   @updatedAt
+  version                               Int                        @default(0)
+  archived                              Boolean                    @default(false)
+  projectId                             String
+  project                               Project                    @relation(fields: [projectId], references: [id])
+  code                                  String
+  name                                  String
+  sequence                              Int
+  templateId                            String?
+  template                              RoadmapTemplate?           @relation("Phase_template", fields: [projectId, templateId], references: [projectId, id], onDelete: Restrict)
+  inverseWorkItem_phase                 WorkItem[]                 @relation("WorkItem_phase")
+  inverseRequirementApplicability_phase RequirementApplicability[] @relation("RequirementApplicability_phase")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model Workstream {
+  id                        String        @id @default(cuid())
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+  version                   Int           @default(0)
+  archived                  Boolean       @default(false)
+  projectId                 String
+  project                   Project       @relation(fields: [projectId], references: [id])
+  code                      String
+  name                      String
+  sequence                  Int
+  inverseWorkItem_stream    WorkItem[]    @relation("WorkItem_stream")
+  inverseRequirement_stream Requirement[] @relation("Requirement_stream")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model WorkItem {
+  id                            String            @id @default(cuid())
+  createdAt                     DateTime          @default(now())
+  updatedAt                     DateTime          @updatedAt
+  version                       Int               @default(0)
+  archived                      Boolean           @default(false)
+  projectId                     String
+  project                       Project           @relation(fields: [projectId], references: [id])
+  code                          String
+  title                         String
+  description                   String
+  criteria                      String
+  kind                          String
+  sequence                      Int
+  unitId                        String?
+  unit                          Unit?             @relation("WorkItem_unit", fields: [projectId, unitId], references: [projectId, id], onDelete: Restrict)
+  phaseId                       String?
+  phase                         Phase?            @relation("WorkItem_phase", fields: [projectId, phaseId], references: [projectId, id], onDelete: Restrict)
+  streamId                      String
+  stream                        Workstream        @relation("WorkItem_stream", fields: [projectId, streamId], references: [projectId, id], onDelete: Restrict)
+  parentId                      String?
+  parent                        WorkItem?         @relation("WorkItem_parent", fields: [projectId, parentId], references: [projectId, id], onDelete: Restrict)
+  inverseWorkItem_parent        WorkItem[]        @relation("WorkItem_parent")
+  ownerId                       String?
+  owner                         User?             @relation("WorkItem_owner", fields: [ownerId], references: [id], onDelete: Restrict)
+  sourceId                      String?
+  source                        SourceReference?  @relation("WorkItem_source", fields: [projectId, sourceId], references: [projectId, id], onDelete: Restrict)
+  baselineStart                 String
+  baselineFinish                String
+  forecastStart                 String
+  forecastFinish                String
+  actualStart                   String?
+  actualFinish                  String?
+  weight                        Float?
+  progress                      Int?
+  status                        String
+  blockers                      String
+  inverseDependency_predecessor Dependency[]      @relation("Dependency_predecessor")
+  inverseDependency_successor   Dependency[]      @relation("Dependency_successor")
+  inverseBaselineItem_work      BaselineItem[]    @relation("BaselineItem_work")
+  inverseMilestone_work         Milestone[]       @relation("Milestone_work")
+  inverseAction_work            Action[]          @relation("Action_work")
+  inverseRiskOpportunity_work   RiskOpportunity[] @relation("RiskOpportunity_work")
+  inverseEvidenceLink_work      EvidenceLink[]    @relation("EvidenceLink_work")
+  inverseRaciAssignment_work    RaciAssignment[]  @relation("RaciAssignment_work")
+  inverseRequirementLink_work   RequirementLink[] @relation("RequirementLink_work")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+  @@index([projectId, ownerId, status])
+}
+
+model Dependency {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  version       Int      @default(0)
+  archived      Boolean  @default(false)
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id])
+  predecessorId String
+  predecessor   WorkItem @relation("Dependency_predecessor", fields: [projectId, predecessorId], references: [projectId, id], onDelete: Restrict)
+  successorId   String
+  successor     WorkItem @relation("Dependency_successor", fields: [projectId, successorId], references: [projectId, id], onDelete: Restrict)
+
+  @@unique([projectId, id])
+  @@unique([projectId, predecessorId, successorId])
+}
+
+model Baseline {
+  id                           String         @id @default(cuid())
+  createdAt                    DateTime       @default(now())
+  updatedAt                    DateTime       @updatedAt
+  version                      Int            @default(0)
+  archived                     Boolean        @default(false)
+  projectId                    String
+  project                      Project        @relation(fields: [projectId], references: [id])
+  code                         String
+  title                        String
+  status                       String
+  reason                       String
+  approverId                   String?
+  approver                     User?          @relation("Baseline_approver", fields: [approverId], references: [id], onDelete: Restrict)
+  approvedAt                   DateTime?
+  inverseBaselineItem_baseline BaselineItem[] @relation("BaselineItem_baseline")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model BaselineItem {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  version    Int      @default(0)
+  archived   Boolean  @default(false)
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id])
+  baselineId String
+  baseline   Baseline @relation("BaselineItem_baseline", fields: [projectId, baselineId], references: [projectId, id], onDelete: Restrict)
+  workId     String
+  work       WorkItem @relation("BaselineItem_work", fields: [projectId, workId], references: [projectId, id], onDelete: Restrict)
+  start      String
+  finish     String
+
+  @@unique([projectId, id])
+}
+
+model Milestone {
+  id                               String            @id @default(cuid())
+  createdAt                        DateTime          @default(now())
+  updatedAt                        DateTime          @updatedAt
+  version                          Int               @default(0)
+  archived                         Boolean           @default(false)
+  projectId                        String
+  project                          Project           @relation(fields: [projectId], references: [id])
+  code                             String
+  title                            String
+  workId                           String?
+  work                             WorkItem?         @relation("Milestone_work", fields: [projectId, workId], references: [projectId, id], onDelete: Restrict)
+  baselineDate                     String
+  forecastDate                     String
+  actualDate                       String?
+  ownerId                          String?
+  owner                            User?             @relation("Milestone_owner", fields: [ownerId], references: [id], onDelete: Restrict)
+  status                           String
+  inverseRequirementLink_milestone RequirementLink[] @relation("RequirementLink_milestone")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model Assessment {
+  id                             String         @id @default(cuid())
+  createdAt                      DateTime       @default(now())
+  updatedAt                      DateTime       @updatedAt
+  version                        Int            @default(0)
+  archived                       Boolean        @default(false)
+  projectId                      String
+  project                        Project        @relation(fields: [projectId], references: [id])
+  code                           String
+  title                          String
+  type                           String
+  status                         String
+  start                          String
+  finish                         String
+  confirmedStart                 String?
+  confirmedFinish                String?
+  coordinatorId                  String?
+  coordinator                    User?          @relation("Assessment_coordinator", fields: [coordinatorId], references: [id], onDelete: Restrict)
+  scope                          String
+  prerequisites                  String
+  agenda                         String
+  checklist                      String
+  evidencePack                   String
+  inverseFinding_assessment      Finding[]      @relation("Finding_assessment")
+  inverseGate_assessment         Gate[]         @relation("Gate_assessment")
+  inverseAction_assessment       Action[]       @relation("Action_assessment")
+  inverseEvidenceLink_assessment EvidenceLink[] @relation("EvidenceLink_assessment")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model Finding {
+  id                             String            @id @default(cuid())
+  createdAt                      DateTime          @default(now())
+  updatedAt                      DateTime          @updatedAt
+  version                        Int               @default(0)
+  archived                       Boolean           @default(false)
+  projectId                      String
+  project                        Project           @relation(fields: [projectId], references: [id])
+  code                           String
+  title                          String
+  assessmentId                   String
+  assessment                     Assessment        @relation("Finding_assessment", fields: [projectId, assessmentId], references: [projectId, id], onDelete: Restrict)
+  description                    String
+  inverseAction_finding          Action[]          @relation("Action_finding")
+  inverseRequirementLink_finding RequirementLink[] @relation("RequirementLink_finding")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model Gate {
+  id                          String            @id @default(cuid())
+  createdAt                   DateTime          @default(now())
+  updatedAt                   DateTime          @updatedAt
+  version                     Int               @default(0)
+  archived                    Boolean           @default(false)
+  projectId                   String
+  project                     Project           @relation(fields: [projectId], references: [id])
+  code                        String
+  title                       String
+  assessmentId                String?
+  assessment                  Assessment?       @relation("Gate_assessment", fields: [projectId, assessmentId], references: [projectId, id], onDelete: Restrict)
+  authorityId                 String?
+  authority                   User?             @relation("Gate_authority", fields: [authorityId], references: [id], onDelete: Restrict)
+  outcome                     String
+  inverseGateCriterion_gate   GateCriterion[]   @relation("GateCriterion_gate")
+  inverseGateDecision_gate    GateDecision[]    @relation("GateDecision_gate")
+  inverseEvidenceLink_gate    EvidenceLink[]    @relation("EvidenceLink_gate")
+  inverseRequirementLink_gate RequirementLink[] @relation("RequirementLink_gate")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model GateCriterion {
+  id         String    @id @default(cuid())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  version    Int       @default(0)
+  archived   Boolean   @default(false)
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id])
+  gateId     String
+  gate       Gate      @relation("GateCriterion_gate", fields: [projectId, gateId], references: [projectId, id], onDelete: Restrict)
+  title      String
+  evidenceId String?
+  evidence   Evidence? @relation("GateCriterion_evidence", fields: [projectId, evidenceId], references: [projectId, id], onDelete: Restrict)
+
+  @@unique([projectId, id])
+}
+
+model GateDecision {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  version      Int      @default(0)
+  archived     Boolean  @default(false)
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id])
+  gateId       String
+  gate         Gate     @relation("GateDecision_gate", fields: [projectId, gateId], references: [projectId, id], onDelete: Restrict)
+  actorId      String
+  actor        User     @relation("GateDecision_actor", fields: [actorId], references: [id], onDelete: Restrict)
+  outcome      String
+  decisionDate String
+  conditions   String
+  rationale    String
+
+  @@unique([projectId, id])
+}
+
+model Action {
+  extensionRequesterId String?
+  id                             String             @id @default(cuid())
+  createdAt                      DateTime           @default(now())
+  updatedAt                      DateTime           @updatedAt
+  version                        Int                @default(0)
+  archived                       Boolean            @default(false)
+  projectId                      String
+  project                        Project            @relation(fields: [projectId], references: [id])
+  code                           String
+  title                          String
+  description                    String
+  source                         String
+  category                       String
+  priority                       String
+  rationale                      String
+  ownerId                        String?
+  owner                          User?              @relation("Action_owner", fields: [ownerId], references: [id], onDelete: Restrict)
+  assigneeId                     String?
+  assignee                       User?              @relation("Action_assignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  verifierId                     String?
+  verifier                       User?              @relation("Action_verifier", fields: [verifierId], references: [id], onDelete: Restrict)
+  due                            String
+  originalDue                    String
+  proposedDue                    String?
+  extensionReason                String?
+  disposition                    String?
+  status                         String
+  workId                         String?
+  work                           WorkItem?          @relation("Action_work", fields: [projectId, workId], references: [projectId, id], onDelete: Restrict)
+  assessmentId                   String?
+  assessment                     Assessment?        @relation("Action_assessment", fields: [projectId, assessmentId], references: [projectId, id], onDelete: Restrict)
+  findingId                      String?
+  finding                        Finding?           @relation("Action_finding", fields: [projectId, findingId], references: [projectId, id], onDelete: Restrict)
+  riskId                         String?
+  risk                           RiskOpportunity?   @relation("Action_risk", fields: [projectId, riskId], references: [projectId, id], onDelete: Restrict)
+  inverseActionTransition_action ActionTransition[] @relation("ActionTransition_action")
+  inverseActionComment_action    ActionComment[]    @relation("ActionComment_action")
+  inverseEvidenceLink_action     EvidenceLink[]     @relation("EvidenceLink_action")
+  inverseRequirementLink_action  RequirementLink[]  @relation("RequirementLink_action")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+  @@index([projectId, status, due])
+}
+
+model ActionTransition {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  version    Int      @default(0)
+  archived   Boolean  @default(false)
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id])
+  actionId   String
+  action     Action   @relation("ActionTransition_action", fields: [projectId, actionId], references: [projectId, id], onDelete: Restrict)
+  actorId    String
+  actor      User     @relation("ActionTransition_actor", fields: [actorId], references: [id], onDelete: Restrict)
+  fromStatus String
+  toStatus   String
+  reason     String
+
+  @@unique([projectId, id])
+}
+
+model ActionComment {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+  archived  Boolean  @default(false)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  actionId  String
+  action    Action   @relation("ActionComment_action", fields: [projectId, actionId], references: [projectId, id], onDelete: Restrict)
+  actorId   String
+  actor     User     @relation("ActionComment_actor", fields: [actorId], references: [id], onDelete: Restrict)
+  body      String
+
+  @@unique([projectId, id])
+}
+
+model RiskOpportunity {
+  id                          String            @id @default(cuid())
+  createdAt                   DateTime          @default(now())
+  updatedAt                   DateTime          @updatedAt
+  version                     Int               @default(0)
+  archived                    Boolean           @default(false)
+  inverseAction_risk          Action[]          @relation("Action_risk")
+  projectId                   String
+  project                     Project           @relation(fields: [projectId], references: [id])
+  code                        String
+  title                       String
+  type                        String
+  cause                       String
+  event                       String
+  consequence                 String
+  ownerId                     String?
+  owner                       User?             @relation("RiskOpportunity_owner", fields: [ownerId], references: [id], onDelete: Restrict)
+  likelihood                  Int
+  impact                      Int
+  residual                    Int
+  proximity                   String
+  response                    String
+  reviewDate                  String
+  status                      String
+  workId                      String?
+  work                        WorkItem?         @relation("RiskOpportunity_work", fields: [projectId, workId], references: [projectId, id], onDelete: Restrict)
+  inverseRequirementLink_risk RequirementLink[] @relation("RequirementLink_risk")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model Evidence {
+  id                              String            @id @default(cuid())
+  createdAt                       DateTime          @default(now())
+  updatedAt                       DateTime          @updatedAt
+  version                         Int               @default(0)
+  archived                        Boolean           @default(false)
+  inverseGateCriterion_evidence   GateCriterion[]   @relation("GateCriterion_evidence")
+  projectId                       String
+  project                         Project           @relation(fields: [projectId], references: [id])
+  code                            String
+  title                           String
+  revision                        String
+  url                             String?
+  classification                  String
+  submitterId                     String
+  submitter                       User              @relation("Evidence_submitter", fields: [submitterId], references: [id], onDelete: Restrict)
+  reviewerId                      String?
+  reviewer                        User?             @relation("Evidence_reviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  criteria                        String
+  status                          String
+  decision                        String?
+  reviewedAt                      DateTime?
+  inverseEvidenceLink_evidence    EvidenceLink[]    @relation("EvidenceLink_evidence")
+  inverseRequirementLink_evidence RequirementLink[] @relation("RequirementLink_evidence")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model EvidenceLink {
+  id           String      @id @default(cuid())
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  version      Int         @default(0)
+  archived     Boolean     @default(false)
+  projectId    String
+  project      Project     @relation(fields: [projectId], references: [id])
+  evidenceId   String
+  evidence     Evidence    @relation("EvidenceLink_evidence", fields: [projectId, evidenceId], references: [projectId, id], onDelete: Restrict)
+  workId       String?
+  work         WorkItem?   @relation("EvidenceLink_work", fields: [projectId, workId], references: [projectId, id], onDelete: Restrict)
+  actionId     String?
+  action       Action?     @relation("EvidenceLink_action", fields: [projectId, actionId], references: [projectId, id], onDelete: Restrict)
+  assessmentId String?
+  assessment   Assessment? @relation("EvidenceLink_assessment", fields: [projectId, assessmentId], references: [projectId, id], onDelete: Restrict)
+  gateId       String?
+  gate         Gate?       @relation("EvidenceLink_gate", fields: [projectId, gateId], references: [projectId, id], onDelete: Restrict)
+
+  @@unique([projectId, id])
+}
+
+model RaciAssignment {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+  archived  Boolean  @default(false)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  workId    String
+  work      WorkItem @relation("RaciAssignment_work", fields: [projectId, workId], references: [projectId, id], onDelete: Restrict)
+  roleId    String
+  role      Role     @relation("RaciAssignment_role", fields: [roleId], references: [id], onDelete: Restrict)
+  userId    String
+  user      User     @relation("RaciAssignment_user", fields: [userId], references: [id], onDelete: Restrict)
+  kind      String
+
+  @@unique([projectId, id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+  archived  Boolean  @default(false)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  userId    String?
+  user      User?    @relation("Notification_user", fields: [userId], references: [id], onDelete: Restrict)
+  title     String
+  body      String
+  href      String
+  read      Boolean  @default(false)
+
+  @@unique([projectId, id])
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+  archived  Boolean  @default(false)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  actorId   String
+  actor     User     @relation("AuditEvent_actor", fields: [actorId], references: [id], onDelete: Restrict)
+  entity    String
+  entityId  String
+  before    Json?
+  after     Json?
+  reason    String
+
+  @@unique([projectId, id])
+}
+
+model Snapshot {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+  archived  Boolean  @default(false)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  date      String
+  metrics   Json
+
+  @@unique([projectId, id])
+}
+
+model RequirementDocument {
+  id                                 String               @id @default(cuid())
+  createdAt                          DateTime             @default(now())
+  updatedAt                          DateTime             @updatedAt
+  version                            Int                  @default(0)
+  archived                           Boolean              @default(false)
+  projectId                          String
+  project                            Project              @relation(fields: [projectId], references: [id])
+  code                               String
+  title                              String
+  purpose                            String
+  scope                              String
+  explanation                        String
+  expectedContents                   String
+  repositoryUrl                      String?
+  inverseDocumentRevision_document   DocumentRevision[]   @relation("DocumentRevision_document")
+  inverseRequirementSection_document RequirementSection[] @relation("RequirementSection_document")
+  inverseRequirement_document        Requirement[]        @relation("Requirement_document")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+}
+
+model DocumentRevision {
+  id                                          String                    @id @default(cuid())
+  createdAt                                   DateTime                  @default(now())
+  updatedAt                                   DateTime                  @updatedAt
+  version                                     Int                       @default(0)
+  archived                                    Boolean                   @default(false)
+  projectId                                   String
+  project                                     Project                   @relation(fields: [projectId], references: [id])
+  documentId                                  String
+  document                                    RequirementDocument       @relation("DocumentRevision_document", fields: [projectId, documentId], references: [projectId, id], onDelete: Restrict)
+  number                                      Int
+  status                                      String
+  content                                     String
+  rationale                                   String
+  impact                                      String
+  authorId                                    String
+  author                                      User                      @relation("DocumentRevision_author", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewerId                                  String?
+  reviewer                                    User?                     @relation("DocumentRevision_reviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  approverId                                  String?
+  approver                                    User?                     @relation("DocumentRevision_approver", fields: [approverId], references: [id], onDelete: Restrict)
+  effectiveDate                               String?
+  reviewDate                                  String?
+  inverseRequirementRevision_documentRevision RequirementRevision[]     @relation("RequirementRevision_documentRevision")
+  inverseRequirementReview_revision           RequirementReview[]       @relation("RequirementReview_revision")
+  inverseRequirementChangeImpact_revision     RequirementChangeImpact[] @relation("RequirementChangeImpact_revision")
+
+  @@unique([projectId, id])
+  @@unique([projectId, documentId, number])
+}
+
+model RequirementSection {
+  id                               String               @id @default(cuid())
+  createdAt                        DateTime             @default(now())
+  updatedAt                        DateTime             @updatedAt
+  version                          Int                  @default(0)
+  archived                         Boolean              @default(false)
+  projectId                        String
+  project                          Project              @relation(fields: [projectId], references: [id])
+  documentId                       String
+  document                         RequirementDocument  @relation("RequirementSection_document", fields: [projectId, documentId], references: [projectId, id], onDelete: Restrict)
+  code                             String
+  title                            String
+  content                          String
+  parentId                         String?
+  parent                           RequirementSection?  @relation("RequirementSection_parent", fields: [projectId, parentId], references: [projectId, id], onDelete: Restrict)
+  inverseRequirementSection_parent RequirementSection[] @relation("RequirementSection_parent")
+  inverseRequirement_section       Requirement[]        @relation("Requirement_section")
+
+  @@unique([projectId, id])
+}
+
+model Requirement {
+  id                                          String                     @id @default(cuid())
+  createdAt                                   DateTime                   @default(now())
+  updatedAt                                   DateTime                   @updatedAt
+  version                                     Int                        @default(0)
+  archived                                    Boolean                    @default(false)
+  projectId                                   String
+  project                                     Project                    @relation(fields: [projectId], references: [id])
+  code                                        String
+  title                                       String
+  documentId                                  String
+  document                                    RequirementDocument        @relation("Requirement_document", fields: [projectId, documentId], references: [projectId, id], onDelete: Restrict)
+  sectionId                                   String
+  section                                     RequirementSection         @relation("Requirement_section", fields: [projectId, sectionId], references: [projectId, id], onDelete: Restrict)
+  ownerId                                     String?
+  owner                                       User?                      @relation("Requirement_owner", fields: [ownerId], references: [id], onDelete: Restrict)
+  teamId                                      String?
+  team                                        Team?                      @relation("Requirement_team", fields: [projectId, teamId], references: [projectId, id], onDelete: Restrict)
+  streamId                                    String?
+  stream                                      Workstream?                @relation("Requirement_stream", fields: [projectId, streamId], references: [projectId, id], onDelete: Restrict)
+  targetDate                                  String
+  fulfilment                                  String
+  restricted                                  Boolean                    @default(false)
+  inverseRequirementRevision_requirement      RequirementRevision[]      @relation("RequirementRevision_requirement")
+  inverseRequirementApplicability_requirement RequirementApplicability[] @relation("RequirementApplicability_requirement")
+  inverseRequirementTag_requirement           RequirementTag[]           @relation("RequirementTag_requirement")
+
+  @@unique([projectId, id])
+  @@unique([projectId, code])
+  @@index([projectId, fulfilment, targetDate])
+}
+
+model RequirementRevision {
+  id                                  String                @id @default(cuid())
+  createdAt                           DateTime              @default(now())
+  updatedAt                           DateTime              @updatedAt
+  version                             Int                   @default(0)
+  archived                            Boolean               @default(false)
+  projectId                           String
+  project                             Project               @relation(fields: [projectId], references: [id])
+  requirementId                       String
+  requirement                         Requirement           @relation("RequirementRevision_requirement", fields: [projectId, requirementId], references: [projectId, id], onDelete: Restrict)
+  documentRevisionId                  String
+  documentRevision                    DocumentRevision      @relation("RequirementRevision_documentRevision", fields: [projectId, documentRevisionId], references: [projectId, id], onDelete: Restrict)
+  title                               String
+  statement                           String
+  rationale                           String
+  expectedContents                    String
+  sourceId                            String?
+  source                              SourceReference?      @relation("RequirementRevision_source", fields: [projectId, sourceId], references: [projectId, id], onDelete: Restrict)
+  clause                              String
+  sourceType                          String
+  criteria                            String
+  verification                        String
+  inverseRequirementLink_revision     RequirementLink[]     @relation("RequirementLink_revision")
+  inverseRequirementDecision_revision RequirementDecision[] @relation("RequirementDecision_revision")
+
+  @@unique([projectId, id])
+  @@unique([projectId, requirementId, documentRevisionId])
+}
+
+model RequirementApplicability {
+  id            String      @id @default(cuid())
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  version       Int         @default(0)
+  archived      Boolean     @default(false)
+  projectId     String
+  project       Project     @relation(fields: [projectId], references: [id])
+  requirementId String
+  requirement   Requirement @relation("RequirementApplicability_requirement", fields: [projectId, requirementId], references: [projectId, id], onDelete: Restrict)
+  unitId        String?
+  unit          Unit?       @relation("RequirementApplicability_unit", fields: [projectId, unitId], references: [projectId, id], onDelete: Restrict)
+  phaseId       String?
+  phase         Phase?      @relation("RequirementApplicability_phase", fields: [projectId, phaseId], references: [projectId, id], onDelete: Restrict)
+
+  @@unique([projectId, id])
+}
+
+model RequirementLink {
+  id                                  String                    @id @default(cuid())
+  createdAt                           DateTime                  @default(now())
+  updatedAt                           DateTime                  @updatedAt
+  version                             Int                       @default(0)
+  archived                            Boolean                   @default(false)
+  projectId                           String
+  project                             Project                   @relation(fields: [projectId], references: [id])
+  revisionId                          String
+  revision                            RequirementRevision       @relation("RequirementLink_revision", fields: [projectId, revisionId], references: [projectId, id], onDelete: Restrict)
+  workId                              String?
+  work                                WorkItem?                 @relation("RequirementLink_work", fields: [projectId, workId], references: [projectId, id], onDelete: Restrict)
+  milestoneId                         String?
+  milestone                           Milestone?                @relation("RequirementLink_milestone", fields: [projectId, milestoneId], references: [projectId, id], onDelete: Restrict)
+  gateId                              String?
+  gate                                Gate?                     @relation("RequirementLink_gate", fields: [projectId, gateId], references: [projectId, id], onDelete: Restrict)
+  actionId                            String?
+  action                              Action?                   @relation("RequirementLink_action", fields: [projectId, actionId], references: [projectId, id], onDelete: Restrict)
+  findingId                           String?
+  finding                             Finding?                  @relation("RequirementLink_finding", fields: [projectId, findingId], references: [projectId, id], onDelete: Restrict)
+  riskId                              String?
+  risk                                RiskOpportunity?          @relation("RequirementLink_risk", fields: [projectId, riskId], references: [projectId, id], onDelete: Restrict)
+  evidenceId                          String?
+  evidence                            Evidence?                 @relation("RequirementLink_evidence", fields: [projectId, evidenceId], references: [projectId, id], onDelete: Restrict)
+  inverseRequirementChangeImpact_link RequirementChangeImpact[] @relation("RequirementChangeImpact_link")
+
+  @@unique([projectId, id])
+}
+
+model RequirementReview {
+  id         String           @id @default(cuid())
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  version    Int              @default(0)
+  archived   Boolean          @default(false)
+  projectId  String
+  project    Project          @relation(fields: [projectId], references: [id])
+  revisionId String
+  revision   DocumentRevision @relation("RequirementReview_revision", fields: [projectId, revisionId], references: [projectId, id], onDelete: Restrict)
+  actorId    String
+  actor      User             @relation("RequirementReview_actor", fields: [actorId], references: [id], onDelete: Restrict)
+  outcome    String
+  rationale  String
+
+  @@unique([projectId, id])
+}
+
+model RequirementDecision {
+  id         String              @id @default(cuid())
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  version    Int                 @default(0)
+  archived   Boolean             @default(false)
+  projectId  String
+  project    Project             @relation(fields: [projectId], references: [id])
+  revisionId String
+  revision   RequirementRevision @relation("RequirementDecision_revision", fields: [projectId, revisionId], references: [projectId, id], onDelete: Restrict)
+  actorId    String
+  actor      User                @relation("RequirementDecision_actor", fields: [actorId], references: [id], onDelete: Restrict)
+  outcome    String
+  rationale  String
+
+  @@unique([projectId, id])
+}
+
+model RequirementChangeImpact {
+  id         String           @id @default(cuid())
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  version    Int              @default(0)
+  archived   Boolean          @default(false)
+  projectId  String
+  project    Project          @relation(fields: [projectId], references: [id])
+  revisionId String
+  revision   DocumentRevision @relation("RequirementChangeImpact_revision", fields: [projectId, revisionId], references: [projectId, id], onDelete: Restrict)
+  linkId     String
+  link       RequirementLink  @relation("RequirementChangeImpact_link", fields: [projectId, linkId], references: [projectId, id], onDelete: Restrict)
+  status     String
+
+  @@unique([projectId, id])
+}
+
+model RequirementTag {
+  id            String      @id @default(cuid())
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  version       Int         @default(0)
+  archived      Boolean     @default(false)
+  projectId     String
+  project       Project     @relation(fields: [projectId], references: [id])
+  requirementId String
+  requirement   Requirement @relation("RequirementTag_requirement", fields: [projectId, requirementId], references: [projectId, id], onDelete: Restrict)
+  label         String
+
+  @@unique([projectId, id])
+}
