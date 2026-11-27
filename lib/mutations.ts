@@ -20,7 +20,7 @@ function assert(value:unknown,message:string): asserts value {
 }
 export async function switchPersona(data:FormData) {
   const s=await session();
-  if (!s) return;
+  if (!s || s.readOnly) return;
   const id=idSchema.parse(data.get("persona"));
   const member=await db.membership.findFirst({where:{projectId:s.project.id,userId:id,archived:false}});
   if (!member) return;
@@ -30,7 +30,7 @@ export async function switchPersona(data:FormData) {
 }
 export async function switchProject(data:FormData) {
   const s=await session();
-  if (!s) return;
+  if (!s || s.readOnly) return;
   const projectId=idSchema.parse(data.get("project"));
   const allowed=await db.membership.findFirst({where:{projectId,userId:s.user.id,archived:false,project:{demo:true,archived:false}}});
   if(!allowed) return;
@@ -40,7 +40,7 @@ export async function switchProject(data:FormData) {
 }
 export async function mutate(_state:string, data:FormData):Promise<string> {
   const s=await session();
-  if (!s) return "Access denied.";
+  if (!s || s.readOnly) return "Access denied.";
   const input=Object.fromEntries(data);
   const projectId=s.project.id, actorId=s.user.id;
   const scoped={projectId,archived:false};

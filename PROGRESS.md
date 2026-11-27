@@ -29,3 +29,7 @@ ORBIT.md remains the master specification. The workspace started with the specif
 ## Dashboard start-up measures
 
 Added project-wide time to start-up and OR Pace cards linked to the `MS-START-UP` roadmap milestone. Positive pace means ahead of baseline. Applied the fifth migration to the local database and verified the demo values of 4 years 3 months and +8 months. Type checking, lint, 11 unit tests and the dashboard browser workflow passed.
+
+## Vercel link-only demonstration
+
+Added opt-in `ORBIT_HOSTED_DEMO=1` support. Build preparation generates a fresh synthetic SQLite snapshot and traces it into Vercel's server output. Runtime opens that snapshot read-only, ignores persona and project cookies, and grants only the seeded Viewer role. Production access stays closed when the flag is absent. Production build and loopback smoke checks passed for both flag values, including direct routes, restricted requirement isolation, exports and traced snapshot inclusion. The Vercel project still needs the Preview environment variable and a Vercel shareable link.

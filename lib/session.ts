@@ -1,12 +1,14 @@
 import { cookies } from "next/headers";
+import { hostedDemoEnabled } from "./hosted-demo";
 import { db } from "./db";
 export async function session() {
-  if (process.env.NODE_ENV !== "development") return null;
-  const cookie = await cookies();
-  const userId = cookie.get("orbit-persona")?.value ?? "manager";
-  const projectId = cookie.get("orbit-project")?.value ?? "merehaven";
-  const membership = await db.membership.findFirst({where:{userId,projectId,archived:false,user:{archived:false},project:{demo:true,archived:false},role:{archived:false}},include:{project:true,user:true,role:true}});
-  return membership && {project:membership.project, user:membership.user, role:membership.role.key};
+  const readOnly = hostedDemoEnabled();
+  if (!readOnly && process.env.NODE_ENV !== "development") return null;
+  const cookie = readOnly ? null : await cookies();
+  const userId = readOnly ? "viewer" : cookie?.get("orbit-persona")?.value ?? "manager";
+  const projectId = cookie?.get("orbit-project")?.value ?? "merehaven";
+  const membership = await db.membership.findFirst({where:{userId,projectId,archived:false,user:{archived:false},project:{demo:true,archived:false},role:{archived:false,...(readOnly?{key:"viewer"}:{})}},include:{project:true,user:true,role:true}});
+  return membership && {project:membership.project, user:membership.user, role:membership.role.key, readOnly};
 }
 export type Session = NonNullable<Awaited<ReturnType<typeof session>>>;
 export const managers = ["readiness_manager","administrator"];

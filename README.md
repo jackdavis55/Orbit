@@ -35,7 +35,15 @@ npm run test:e2e
 npm run build
 ```
 
-The Playwright harness starts a loopback-only server on port 4313 and seeds a temporary database. The production build disables seeded persona access. In production mode, normal routes require a real authorised session and exports return an access error. There is no public deployment configuration.
+The Playwright harness starts a loopback-only server on port 4313 and seeds a temporary database. The production build disables development persona switching. Hosted read-only guest access is available through the explicit Vercel demo option below.
+
+## Vercel deployment
+
+For a link-only demonstration, set `ORBIT_HOSTED_DEMO=1` under **Settings → Environment Variables** for **Preview**. Use Node.js 24 and the default Next.js build command (`npm run build`). Deploy the updated code as a preview. The build creates a separate database from synthetic seed data, bundles it and opens it read-only. Guests can browse with the Viewer role. Persona switching and changes remain available in local development.
+
+Keep Vercel Deployment Protection enabled and use **Deployments → Share → Anyone with the link**. Share the resulting Vercel URL, including its access query parameter. Anyone who receives the full URL can use it. Vercel supports one shareable link per Hobby account. [Vercel Sharable Links](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links)
+
+Without the hosted-demo flag, hosted builds continue to require configured sign-in. A hosted editing workspace needs an approved identity provider linked to project memberships and a durable database.
 
 ## Data and production preparation
 
